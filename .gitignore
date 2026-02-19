@@ -1,0 +1,43 @@
+# --- Go ---
+# Binarios y archivos comprimidos
+bin/
+dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Herramientas de cobertura y perfiles
+*.prof
+coverage.txt
+
+# Dependencias (si usas vendor/, quita la siguiente línea)
+# vendor/
+
+# --- Terraform ---
+# Archivos de configuración local y plugins
+.terraform/
+.terraform.lock.hcl
+
+# Archivos de estado (¡MUY IMPORTANTE NO SUBIR ESTOS!)
+*.tfstate
+*.tfstate.backup
+*.tfstate.lock.info
+
+# Variables personalizadas (secretos)
+terraform.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# --- Sistema y Logs ---
+.DS_Store
+*.log
+.run.env
+/tmp/
+samples/*

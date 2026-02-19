@@ -1,0 +1,85 @@
+{
+  "Comment": "Automatic Document Processing Pipeline",
+  "StartAt": "Normalize",
+  "States": {
+    "Normalize": {
+      "Type": "Task",
+      "Resource": "__LAMBDA_NORMALIZE__",
+      "Retry": [
+        {
+          "ErrorEquals": ["Lambda.ServiceException","Lambda.AWSLambdaException","Lambda.SdkClientException","States.Timeout"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.sfn_error",
+          "Next": "PersistNotifyFailure"
+        }
+      ],
+      "Next": "Extract"
+    },
+    "Extract": {
+      "Type": "Task",
+      "Resource": "__LAMBDA_EXTRACT__",
+      "Retry": [
+        {
+          "ErrorEquals": ["Lambda.ServiceException","Lambda.AWSLambdaException","Lambda.SdkClientException","States.Timeout"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.sfn_error",
+          "Next": "PersistNotifyFailure"
+        }
+      ],
+      "Next": "Validate"
+    },
+    "Validate": {
+      "Type": "Task",
+      "Resource": "__LAMBDA_VALIDATE__",
+      "Retry": [
+        {
+          "ErrorEquals": ["Lambda.ServiceException","Lambda.AWSLambdaException","Lambda.SdkClientException","States.Timeout"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 2,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.sfn_error",
+          "Next": "PersistNotifyFailure"
+        }
+      ],
+      "Next": "PersistNotifySuccess"
+    },
+    "PersistNotifySuccess": {
+      "Type": "Task",
+      "Resource": "__LAMBDA_PERSIST__",
+      "Parameters": {
+        "mode": "success",
+        "context.$": "$"
+      },
+      "End": true
+    },
+    "PersistNotifyFailure": {
+      "Type": "Task",
+      "Resource": "__LAMBDA_PERSIST__",
+      "Parameters": {
+        "mode": "failure",
+        "context.$": "$",
+        "sfn_error.$": "$.sfn_error"
+      },
+      "End": true
+    }
+  }
+}
