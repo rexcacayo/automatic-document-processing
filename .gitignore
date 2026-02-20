@@ -40,4 +40,3 @@ override.tf.json
 *.log
 .run.env
 /tmp/
-samples/*
